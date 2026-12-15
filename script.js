@@ -488,10 +488,10 @@ function demoServer(payload) {
 
 function demoView(payload) {
   const status = { ready: ['준비 중', '준비 중'], open: ['제출 받기', '준비 중'], closed: ['마감', '준비 중'], first: ['공개', '제출 받기'], all: ['공개', '공개'], one: ['공개', '공개'] }[demo.scene];
-  const shorts = { 1: [3, 10, 11, 14], 2: [3, 6, 11, 12] };
-  const points = { 1: [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4], 2: [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4] };
+  const shorts = { 1: [3, 10, 11, 14, 16], 2: [3, 6, 11, 12] };
+  const points = { 1: [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4], 2: [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4] };
   const exams = [1, 2].map((exam, k) => {
-    const form = Array.from({ length: 14 }, (_, i) => ({ no: i + 1, type: shorts[exam].includes(i + 1) ? 'short' : 'choice', points: points[exam][i] }));
+    const form = Array.from({ length: points[exam].length }, (_, i) => ({ no: i + 1, type: shorts[exam].includes(i + 1) ? 'short' : 'choice', points: points[exam][i] }));
     const sent = demo.sent[exam] || (status[k] === '공개' || status[k] === '마감' ? { at: Date.now(), count: 13 } : null);
     const submitted = !!sent && !(demo.scene === 'one' && exam === 2);
     return {
@@ -500,7 +500,7 @@ function demoView(payload) {
       result: status[k] === '공개' && submitted ? demoResult(form) : null,
     };
   });
-  const overall = { all: { total: 76, max: 87, rank: 32, n: 148, level5: 2, level9: 3 }, one: { missing: true } }[demo.scene] || null;
+  const overall = { all: { total: 76, max: 95, rank: 32, n: 148, level5: 2, level9: 3 }, one: { missing: true } }[demo.scene] || null;
   return { student: { id: payload.id, name: payload.name }, exams, overall };
 }
 
