@@ -202,7 +202,18 @@ const screens = {
       h('label', { class: 'field' }, '이름', name),
       h('label', { class: 'field' }, '비밀번호 (숫자 4자리)', pw),
       notice, button);
-    return [h('div', {}, h('h1', {}, '고1 모의고사 체험'), h('p', { class: 'sub' }, '종이에 푼 답을 입력하고, 공개된 뒤 결과를 확인합니다.')), form];
+    return [h('div', {}, h('h1', {}, '고1 모의고사 체험'), h('p', { class: 'sub' }, '종이에 푼 답을 입력하고, 공개된 뒤 결과를 확인합니다.')), form,
+      h('button', { class: 'qr-link', type: 'button', onclick: () => go('qr') }, '접속 QR 코드 크게 보기')];
+  },
+
+  // 교실 화면에 띄워 학생들이 휴대폰 카메라로 접속하게 합니다.
+  qr() {
+    const url = location.href.split(/[?#]/)[0];
+    return [h('div', { class: 'qr-full' },
+      h('h2', {}, '휴대폰 카메라로 찍으세요'),
+      qrSvg(url),
+      h('p', { class: 'url' }, url.replace(/^https?:\/\//, '').replace(/\/(index\.html)?$/, '')),
+      h('button', { class: 'btn', onclick: () => go('login') }, '닫기'))];
   },
 
   home() {
@@ -335,14 +346,66 @@ function overallCard(overall) {
   if (overall.missing) return h('section', { class: 'card' }, h('h2', {}, '1·2차 합산'), h('p', {}, '두 시험을 모두 봐야 등수가 나옵니다.'));
   return h('section', { class: 'card' },
     h('h2', {}, '1·2차 합산'),
-    h('p', { class: 'score' }, overall.rank + '등', h('small', {}, ' / ' + overall.n + '명')),
+    h('div', { class: 'rankline' },
+      h('p', { class: 'score' }, overall.rank + '등', h('small', {}, ' / ' + overall.n + '명')),
+      h('p', { class: 'pct' }, '상위 ' + topPercent(overall.rank, overall.n) + '%')),
     h('p', {}, '합계 ' + overall.total + '점 / ' + overall.max + '점'),
     overall.level5 == null
       ? h('p', { class: 'sub' }, '인원이 적어 등급은 표시하지 않습니다.')
-      : h('div', { class: 'levels' },
-          h('div', {}, '5등급제', h('b', {}, overall.level5 + '등급')),
-          h('div', {}, '9등급제', h('b', {}, overall.level9 + '등급'))),
+      : [levelScale('5등급제', CUTS5, overall), levelScale('9등급제', CUTS9, overall)],
     h('p', { class: 'sub' }, '두 시험의 원점수를 더한 값이며 만점이 서로 다릅니다. 교내 체험용 등급으로, 전국 등급이 아닙니다.'));
+}
+
+// 등급을 나누는 누적 비율(%). 서버(Logic.js)와 같은 값입니다.
+const CUTS5 = [10, 34, 66, 90, 100];
+const CUTS9 = [4, 11, 23, 40, 60, 77, 89, 96, 100];
+
+// 상위 % = 등수 ÷ 인원 (소수 첫째 자리)
+function topPercent(rank, n) {
+  return String(Math.round(rank / n * 1000) / 10);
+}
+
+// 등급 띠: 칸 하나가 한 등급, 칸 경계는 서버와 같은 반올림 등수. ▲는 내 위치.
+function levelScale(title, cuts, overall) {
+  const n = overall.n, level = title.startsWith('5') ? overall.level5 : overall.level9;
+  let prev = 0;
+  const segs = cuts.map((cut, i) => {
+    const upTo = Math.floor((n * cut * 2 + 100) / 200);
+    const width = (upTo - prev) / n * 100;
+    prev = upTo;
+    return h('div', { class: 'seg' + (i + 1 === level ? ' me' : ''), style: 'width:' + width + '%' }, width >= 6 ? String(i + 1) : '');
+  });
+  const left = (overall.rank - 0.5) / n * 100;
+  return h('div', { class: 'scale', role: 'img', 'aria-label': title + ' ' + level + '등급, 상위 ' + topPercent(overall.rank, n) + '%' },
+    h('div', { class: 'label', 'aria-hidden': 'true' }, h('span', {}, title), h('span', {}, level + '등급')),
+    h('div', { class: 'track', 'aria-hidden': 'true' }, segs),
+    h('div', { class: 'marker', 'aria-hidden': 'true' }, h('span', { style: 'left:' + left + '%' }, '나')),
+    h('div', { class: 'ends', 'aria-hidden': 'true' }, h('span', {}, '1등 쪽'), h('span', {}, n + '등 쪽')));
+}
+
+// 접속 QR 코드 그림(SVG). qrcode/qrcode.js(MIT)로 만듭니다.
+function qrSvg(text) {
+  if (!window.qrcode) return h('p', { class: 'notice' }, 'QR 코드를 만들지 못했습니다. 주소를 직접 알려 주세요.');
+  const q = qrcode(0, 'M');
+  q.addData(text);
+  q.make();
+  const size = q.getModuleCount(), margin = 2;
+  let d = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) if (q.isDark(r, c)) d += 'M' + (c + margin) + ' ' + (r + margin) + 'h1v1h-1z';
+  }
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + (size + margin * 2) + ' ' + (size + margin * 2));
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', '접속 QR 코드');
+  const bg = document.createElementNS(ns, 'rect');
+  bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%'); bg.setAttribute('fill', '#fff');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', d); path.setAttribute('fill', '#000');
+  svg.append(bg, path);
+  return svg;
 }
 
 function questionRow(q, i, changed) {

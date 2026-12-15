@@ -150,3 +150,24 @@ summary .tag { font-size: .85rem; margin-left: 6px; }
 
 /* 수식 (KaTeX) */
 .explain .katex { font-size: 1.08em; }
+
+/* 접속 QR 코드 (로그인 화면) */
+.qr-link { justify-self: center; background: none; border: 0; color: var(--sub); text-decoration: underline; font-size: .95rem; min-height: 44px; padding: 0 12px; cursor: pointer; }
+.qr-full { background: #fff; border-radius: 12px; min-height: 75vh; display: grid; place-items: center; align-content: center; gap: 14px; padding: 20px; text-align: center; }
+.qr-full svg { width: min(80vw, 70vh, 420px); height: auto; }
+.qr-full .url { font-weight: 700; word-break: break-all; }
+.qr-full .btn { min-width: 160px; }
+
+/* 1·2차 합산: 상위 %와 등급 띠 */
+.rankline { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.pct { font-size: 1.15rem; font-weight: 800; color: var(--omr); }
+.scale { display: grid; gap: 6px; }
+.scale .label { font-size: .9rem; font-weight: 700; display: flex; justify-content: space-between; }
+.track { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.seg { display: grid; place-items: center; font-size: .78rem; color: var(--sub); background: #eef1f3; border-right: 1px solid #fff; }
+.seg:last-child { border-right: 0; }
+.seg.me { background: var(--omr); color: #fff; font-weight: 800; }
+.marker { position: relative; height: 26px; }
+.marker span { position: absolute; top: 0; transform: translateX(-50%); font-size: .8rem; font-weight: 800; color: var(--omr); white-space: nowrap; }
+.marker span::before { content: "▲"; display: block; text-align: center; line-height: 1; }
+.ends { display: flex; justify-content: space-between; font-size: .75rem; color: var(--sub); }
