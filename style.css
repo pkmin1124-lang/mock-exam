@@ -171,3 +171,14 @@ summary .tag { font-size: .85rem; margin-left: 6px; }
 .marker span { position: absolute; top: 0; transform: translateX(-50%); font-size: .8rem; font-weight: 800; color: var(--omr); white-space: nowrap; }
 .marker span::before { content: "▲"; display: block; text-align: center; line-height: 1; }
 .ends { display: flex; justify-content: space-between; font-size: .75rem; color: var(--sub); }
+
+/* 실제 시험 기준 예상 등급 */
+.est { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; background: #fafafa; }
+.est p { margin: 0; }
+.est .big { font-size: 1.3rem; font-weight: 800; }
+.est details { background: none; border: 0; border-radius: 0; }
+.est summary { padding: 10px 0; min-height: 44px; color: var(--sub); }
+.est table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: 6px; table-layout: fixed; }
+.est th, .est td { border: 1px solid var(--line); text-align: center; padding: 3px 0; }
+.est th { background: #eee; }
+.est td.me { background: var(--omr); color: #fff; font-weight: 800; }

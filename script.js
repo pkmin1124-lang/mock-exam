@@ -308,6 +308,7 @@ const screens = {
       h('div', { class: 'card' },
         h('h1', {}, examName(state.exam) + ' 시험 결과'),
         h('p', { class: 'score' }, result.score + '점', h('small', {}, ' / ' + result.max + '점')),
+        expectedCard(state.exam, result.score),
         h('ul', { class: 'list' }, result.items.map(i =>
           h('li', { class: markClass(i.mark) }, h('small', {}, i.no + '번'), h('b', {}, i.mark))))),
       overallCard(state.view.overall),
@@ -354,6 +355,28 @@ function overallCard(overall) {
       ? h('p', { class: 'sub' }, '인원이 적어 등급은 표시하지 않습니다.')
       : [levelScale('5등급제', CUTS5, overall), levelScale('9등급제', CUTS9, overall)],
     h('p', { class: 'sub' }, '두 시험의 원점수를 더한 값이며 만점이 서로 다릅니다. 교내 체험용 등급으로, 전국 등급이 아닙니다.'));
+}
+
+// 실제 고1 3월 시험 기준 예상 등급컷(이 점수 이상이면 그 등급, 1~8등급). 계산 근거: docs/superpowers/plans/2026-12-17-expected-grade.md
+const EXPECTED_CUTS = { 1: [44, 39, 34, 28, 21, 16, 10, 7], 2: [45, 40, 34, 29, 22, 16, 11, 7] };
+const EXPECTED_YEAR = { 1: '2026', 2: '2025' };
+
+function expectedGrade(exam, score) {
+  const i = EXPECTED_CUTS[exam].findIndex(cut => score >= cut);
+  return i < 0 ? 9 : i + 1;
+}
+
+function expectedCard(exam, score) {
+  const grade = expectedGrade(exam, score);
+  return h('div', { class: 'est' },
+    h('p', {}, '실제 고1 3월 시험(' + EXPECTED_YEAR[exam] + '학년도)이었다면?'),
+    h('p', { class: 'big' }, '약 ' + grade + '등급'),
+    h('details', {},
+      h('summary', {}, '예상 등급컷 보기'),
+      h('table', {},
+        h('tr', {}, h('th', {}, '등급'), EXPECTED_CUTS[exam].map((_, i) => h('th', {}, String(i + 1)))),
+        h('tr', {}, h('th', {}, '점수'), EXPECTED_CUTS[exam].map((cut, i) => h('td', i + 1 === grade ? { class: 'me' } : {}, String(cut)))))),
+    h('p', { class: 'sub' }, '실제 고1 학생들의 등급컷과 문항별 오답률로 어림한 값입니다. 고1은 중3까지 배운 학생들이라 참고로만 보세요.'));
 }
 
 // 등급을 나누는 누적 비율(%). 서버(Logic.js)와 같은 값입니다.
